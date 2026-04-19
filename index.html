@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Turing Machine Simulator</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            text-align: center;
+            background: linear-gradient(to right, #eef2f3, #dfe9f3);
+            margin: 0;
+        }
+
+        .container {
+            margin-top: 80px;
+            background: white;
+            padding: 30px;
+            width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        input {
+            padding: 10px;
+            width: 65%;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-left: 10px;
+            background: linear-gradient(45deg, #007bff, #00c6ff);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        #output {
+            margin-top: 20px;
+            text-align: left;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        .final {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        #output {
+            font-family: monospace;
+            white-space: pre;
+        }
+
+        pre {
+            font-family: monospace;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Turing Machine (Binary Increment)</h2>
+
+    <input type="text" id="inputString" placeholder="Enter binary string">
+    <button onclick="runTM()">Run</button>
+
+    <div id="output"></div>
+
+</div>
+
+<script>
+async function runTM() {
+
+    let input = document.getElementById("inputString").value;
+    let outputDiv = document.getElementById("output");
+
+    // Validation
+    if (input.trim() === "") {
+        outputDiv.innerHTML = "<span class='error'>Please enter a binary string</span>";
+        return;
+    }
+
+    if (!/^[01]+$/.test(input)) {
+        outputDiv.innerHTML = "<span class='error'>Enter only 0s and 1s</span>";
+        return;
+    }
+
+    // Disable button during animation
+    document.querySelector("button").disabled = true;
+
+    let tape = ["_"];
+    for (let i = 0; i < input.length; i++) {
+        tape.push(input[i]);
+    }
+    tape.push("_");
+
+    let head = tape.length - 2;
+    outputDiv.innerHTML = "";
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function displayTape() {
+
+        let tapeStr = tape.join(" ");
+
+    // calculate exact position
+        let pointerArray = [];
+
+for (let i = 0; i < tape.length; i++) {
+    if (i === head) {
+        pointerArray.push("↑");
+    } else {
+        pointerArray.push(" ");
+    }
+}
+
+let pointerLine = pointerArray.join(" ");
+
+    outputDiv.innerHTML += 
+        "<div>➡️ Tape:</div>" +
+        "<pre>" + tapeStr + "\n" + pointerLine + "</pre>";
+    }
+
+    // Initial state
+    displayTape();
+    await sleep(700);
+
+    // TM Logic with animation
+    while (true) {
+
+        if (tape[head] === '1') {
+            tape[head] = '0';
+            head--;
+        } 
+        else if (tape[head] === '0') {
+            tape[head] = '1';
+            displayTape();
+            break;
+        } 
+        else if (tape[head] === '_') {
+            tape[head] = '1';
+            displayTape();
+            break;
+        }
+
+        displayTape();
+        await sleep(700);
+    }
+
+    let finalResult = tape.join("").replace(/_/g, "");
+
+    outputDiv.innerHTML += 
+        "<div class='final'>Final Output: " + finalResult + "</div>";
+
+    // Enable button again
+    document.querySelector("button").disabled = false;
+}
+</script>
+
+</body>
+</html>
